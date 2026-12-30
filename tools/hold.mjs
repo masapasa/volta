@@ -5,7 +5,7 @@ const CSS = `.load.cv.hold { pointer-events: auto; -webkit-text-size-adjust: 100
 @media (orientation: portrait) { .hold .reel { height: 72%; mask-image: linear-gradient(#000 65%, transparent) } .hold .in { text-align: center } }`;
 const HTML = `<h2>Volta is only available on desktop</h2><p>Copy the link and open it on a laptop or a desktop computer to play.</p><button type="button" data-copy>Copy the link</button><output></output>`;
 /** Turns the cover into this page on any device whose main pointer is a finger, phone or tablet, then stops the start-up it sits in, so the game itself is never fetched there. Phones run out of memory before the city stands (docs/MEMORY.md#phones). vite.config.js puts it in the start-up of the build; src/main.js says the same when the game runs from its source. */
-export const HOLD = `if (matchMedia('(pointer: coarse)').matches) {
+export const HOLD = `if (matchMedia('(pointer: coarse)').matches && !/[?&]lite\\b/.test(location.search)) {
     document.head.append(Object.assign(document.createElement('style'), { textContent: ${JSON.stringify(CSS)} }));
     const m = document.querySelector('.load.cv'), link = location.origin + location.pathname; m.classList.add('hold'); for (const o of m.querySelectorAll('.launch, .foot, .bar2, .setup')) o.remove(); m.querySelector('.in').insertAdjacentHTML('beforeend', ${JSON.stringify(HTML)}); const b = m.querySelector('[data-copy]');
     b.onclick = async () => { let ok = true; try { await navigator.clipboard.writeText(link); } catch { const t = Object.assign(document.createElement('textarea'), { value: link, readOnly: true }); m.append(t); t.select(); try { ok = document.execCommand('copy'); } catch { ok = false; } t.remove(); }

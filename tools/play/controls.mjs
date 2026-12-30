@@ -82,8 +82,37 @@ export async function controls(page) {
   return rows;
 }
 
+/** The phone spike (?lite): the game boots on a touch device, the pad stands, and a finger drives the same K / analog plumbing the keyboard uses. Plain touch still sees the desktop notice. */
 export async function touch(page) {
-  return [['Touch devices see the desktop notice', await page.evaluate(() => /only available on desktop/.test(document.body.innerText) && !window.LDN) ? '' : 'missing notice']];
+  const rows = [];
+  await page.waitForFunction(() => !!window.LDN && !!document.querySelector('.tp'), null, { timeout: 40000 });
+  const pad = await page.evaluate(() => {
+    const tp = document.querySelector('.tp');
+    return { stick: !!tp?.querySelector('.stick'), buttons: [...tp?.querySelectorAll('.btn') || []].map(b => b.dataset.hold || b.dataset.act), notice: /only available on desktop/.test(document.body.innerText) };
+  });
+  rows.push(['?lite boots on touch with no desktop notice', pad.stick && pad.buttons.join(',') === 'go,brake,hop,bell,use' && !pad.notice ? '' : `pad: ${JSON.stringify(pad)}`]);
+  /* Drag the stick up-right through real touch events: steer and pedal light, then release clears them. */
+  const cdp = await page.context().newCDPSession(page), box = await (await page.$('.tp .stick')).boundingBox();
+  const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+  const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [{ x, y, id: 1 }] });
+  await touch('touchStart', cx, cy); await touch('touchMove', cx + 40, cy - 40); await page.waitForTimeout(120);
+  const driven = await page.evaluate(() => { LDN.step(1 / 60); return { go: LDN.K.go, steer: LDN.I.steer }; });
+  await touch('touchEnd', cx + 40, cy - 40);
+  const released = await page.evaluate(() => { LDN.step(1 / 60); return { go: LDN.K.go, steer: LDN.I.steer }; });
+  rows.push(['Stick drag steers and pedals', driven.go && driven.steer > .3 ? '' : `while held: ${JSON.stringify(driven)}`]);
+  rows.push(['Stick release clears steer and pedal', !released.go && released.steer === 0 ? '' : `after release: ${JSON.stringify(released)}`]);
+  /* Hold GO: K.go while the finger is down, cleared on lift. */
+  const go = await page.$('.tp .btn[data-hold="go"]'), gb = await go.boundingBox();
+  await touch('touchStart', gb.x + gb.width / 2, gb.y + gb.height / 2);
+  const held = await page.evaluate(() => LDN.K.go);
+  await touch('touchEnd', gb.x + gb.width / 2, gb.y + gb.height / 2);
+  const lifted = await page.evaluate(() => LDN.K.go);
+  rows.push(['GO button holds and lifts', held && !lifted ? '' : `held=${held} lifted=${lifted}`]);
+  /* Without ?lite the gate still stands. */
+  await page.goto(page.url().replace(/&lite\b/, ''));
+  await page.waitForFunction(() => !!document.querySelector('.err'), null, { timeout: 40000 });
+  rows.push(['Plain touch still sees the desktop notice', await page.evaluate(() => /only available on desktop/.test(document.body.innerText) && !window.LDN) ? '' : 'notice missing or game booted']);
+  return rows;
 }
 
 export async function saves(page) {

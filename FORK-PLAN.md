@@ -35,7 +35,10 @@ Local path: `/Users/aswin/gita/volta-fork`. Upstream remote: `upstream`.
 ## Status
 
 - [x] Fork created (`masapasa/volta`), cloned, `upstream` remote wired, `npm run build` green
-- [ ] `feat/mobile-lite` spike: 3×3 window + touch controls
+- [x] `feat/mobile-lite` spike: 3×3 window + touch controls — verified 2026-12-30
+  (`?lite` boots on touch, pad drives the same `K`/`analog`/`act` plumbing, plain
+  touch still gated; `node tools/test.mjs touch` 5/5, unit tests 86/86, build green).
+  Spike, not a promise: keyboard-hint cards and phone memory headroom unaddressed.
 - [ ] First three viral clips rendered and posted
 - [ ] Fork deploy identity (own Worker, bucket, domain)
 - [ ] License decision for fork-only code

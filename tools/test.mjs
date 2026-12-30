@@ -47,7 +47,7 @@ if (!Object.hasOwn(suites, suite) || !/^\d+\/\d+$/.test(part) || I < 1 || I > N)
 }
 
 const start = Date.now();
-const game = await play({ w: 1100, h: 700, touch: suite === 'touch' });
+const game = await play({ w: 1100, h: 700, touch: suite === 'touch', q: suite === 'touch' ? 'lite' : undefined }); /* ?lite: the phone spike (src/play/touch.js) */
 try {
   const page = game.p;
   page.setDefaultTimeout(9000);
