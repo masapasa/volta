@@ -40,9 +40,9 @@ Local path: `/Users/aswin/gita/volta-fork`. Upstream remote: `upstream`.
   touch still gated; `node tools/test.mjs touch` 5/5, unit tests 86/86, build green).
   Spike, not a promise: keyboard-hint cards and phone memory headroom unaddressed.
 - [ ] First three viral clips rendered and posted
-  - [x] `viral/volta-01` rendered 2026-12-30 (14.4 s, 1080×1920 @ 60 fps, silent draft
-    from preview-quality `--size 540x960` films of rambla → sagrada → pigeon → sea;
-    `hyperframes check` 0 errors, 8/8 WCAG AA). Still needs: final-quality re-film
-    (`--hd --size 1080x1920`) and music before posting.
+  - [x] `viral/volta-01` rendered 2026-12-30 (final quality: `--hd --size 1080x1920`,
+    60 fps, motion blur; 14.4 s, rambla → sagrada → pigeon → sea;
+    `renders/volta-01_2026-12-30_23-06-32.mp4`, 33.9 MB, 864 frames;
+    `hyperframes check` 0 errors, 8/8 WCAG AA). Still needs: music before posting.
 - [ ] Fork deploy identity (own Worker, bucket, domain)
 - [ ] License decision for fork-only code
